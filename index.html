@@ -34,14 +34,14 @@
       --system-blue: #007AFF;
       --system-green: #34C759;
 
-      --page-pad-x: 16px;
-      --card-radius: 18px;
-      --card-pad: 18px;
+      --page-pad-x: 24px;
+      --card-radius: 16px;
+      --card-pad: 16px;
     }
 
-    @media (min-width: 414px) {
+    @media (min-width: 390px) {
       :root {
-        --page-pad-x: 20px;
+        --page-pad-x: 28px;
       }
     }
 
@@ -86,17 +86,21 @@
     }
 
     body {
-      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(20px + env(safe-area-inset-top, 0px));
       padding-right: calc(var(--page-pad-x) + env(safe-area-inset-right, 0px));
-      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
       padding-left: calc(var(--page-pad-x) + env(safe-area-inset-left, 0px));
       user-select: none;
       -webkit-user-select: none;
     }
 
     .app {
-      max-width: 440px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: 356px;
+      margin: auto;
     }
 
     /* 1. 顶部精简单行标题 */
@@ -105,21 +109,21 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      padding: 2px 4px 12px;
+      padding: 0 4px 10px;
     }
 
     .header-model {
       margin: 0;
-      font-size: 19px;
-      line-height: 24px;
+      font-size: 17px;
+      line-height: 22px;
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--label-primary);
     }
 
     .header-tank {
-      font-size: 14px;
-      line-height: 19px;
+      font-size: 13px;
+      line-height: 18px;
       font-weight: 400;
       color: var(--label-secondary);
       white-space: nowrap;
@@ -136,43 +140,43 @@
     /* 2. 核心结果卡片 */
     .hero-card {
       padding: var(--card-pad);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .hero-caption {
-      font-size: 13px;
-      line-height: 18px;
+      font-size: 12px;
+      line-height: 16px;
       color: var(--label-secondary);
-      margin: 0 0 6px;
+      margin: 0 0 4px;
     }
 
     .hero-amount {
       display: flex;
       align-items: baseline;
-      gap: 5px;
-      margin: 0 0 16px;
+      gap: 4px;
+      margin: 0 0 14px;
       color: var(--label-primary);
     }
 
     .hero-prefix,
     .hero-unit {
-      font-size: 20px;
-      line-height: 24px;
+      font-size: 18px;
+      line-height: 22px;
       font-weight: 600;
       color: var(--label-primary);
     }
 
     .hero-number {
-      font-size: 42px;
-      line-height: 44px;
+      font-size: 38px;
+      line-height: 40px;
       font-weight: 700;
       letter-spacing: -0.03em;
       color: var(--label-primary);
     }
 
     .hero-status-text {
-      font-size: 32px;
-      line-height: 44px;
+      font-size: 28px;
+      line-height: 40px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--label-primary);
@@ -180,12 +184,12 @@
 
     /* 胶囊油表（92% 内嵌切口 + 8% 安全留白区） */
     .tank-wrap {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .tank-track {
       position: relative;
-      height: 12px;
+      height: 10px;
       width: 100%;
       border-radius: 999px;
       background-color: var(--bg-bar-track);
@@ -236,9 +240,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 7px;
-      font-size: 12px;
-      line-height: 16px;
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 15px;
       color: var(--label-secondary);
     }
 
@@ -246,7 +250,7 @@
     .hairline {
       position: relative;
       height: 1px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .hairline::after {
@@ -270,7 +274,7 @@
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
 
     .metric-col {
@@ -286,15 +290,15 @@
     }
 
     .metric-label {
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 11px;
+      line-height: 15px;
       color: var(--label-secondary);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .metric-value {
-      font-size: 17px;
-      line-height: 22px;
+      font-size: 15px;
+      line-height: 20px;
       font-weight: 600;
       color: var(--label-primary);
       white-space: nowrap;
@@ -303,11 +307,11 @@
     }
 
     .metric-sub {
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 11px;
+      line-height: 15px;
       color: var(--label-secondary);
       margin-top: 2px;
-      min-height: 16px;
+      min-height: 15px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -315,7 +319,11 @@
 
     /* 3. 油量输入区 */
     .section {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
     }
 
     .segmented {
@@ -323,9 +331,9 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       padding: 3px;
-      border-radius: 10px;
+      border-radius: 9px;
       background-color: var(--bg-seg-track);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .segmented-thumb {
@@ -334,7 +342,7 @@
       bottom: 3px;
       left: 3px;
       width: calc(50% - 3px);
-      border-radius: 7px;
+      border-radius: 6.5px;
       background-color: var(--bg-seg-thumb);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
       transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
@@ -351,11 +359,11 @@
       appearance: none;
       border: 0;
       background: transparent;
-      height: 30px;
+      height: 28px;
       padding: 0 8px;
       font-family: inherit;
-      font-size: 13px;
-      line-height: 18px;
+      font-size: 12.5px;
+      line-height: 17px;
       font-weight: 500;
       color: var(--label-secondary);
       cursor: pointer;
@@ -370,26 +378,26 @@
 
     /* 滑块卡片 */
     .slider-panel {
-      padding: 15px var(--card-pad) 16px;
+      padding: 13px var(--card-pad) 14px;
     }
 
     .slider-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .slider-label {
-      font-size: 16px;
-      line-height: 22px;
+      font-size: 14.5px;
+      line-height: 20px;
       font-weight: 500;
       color: var(--label-primary);
     }
 
     .slider-value {
-      font-size: 17px;
-      line-height: 22px;
+      font-size: 15px;
+      line-height: 20px;
       font-weight: 600;
       color: var(--label-primary);
     }
@@ -397,7 +405,7 @@
     .slider-box {
       display: flex;
       align-items: center;
-      height: 32px;
+      height: 28px;
     }
 
     input[type="range"].ios-slider {
@@ -416,8 +424,8 @@
     input[type="range"].ios-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #FFFFFF;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0.5px 1px rgba(0, 0, 0, 0.08);
@@ -426,8 +434,8 @@
     }
 
     input[type="range"].ios-slider::-moz-range-thumb {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #FFFFFF;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0.5px 1px rgba(0, 0, 0, 0.08);
@@ -442,7 +450,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      min-height: 48px;
+      min-height: 44px;
       padding: 0 var(--card-pad);
       background-color: transparent;
       transition: background-color 0.12s ease;
@@ -473,8 +481,8 @@
     }
 
     .row-label {
-      font-size: 16px;
-      line-height: 22px;
+      font-size: 14.5px;
+      line-height: 20px;
       color: var(--label-primary);
       white-space: nowrap;
       flex-shrink: 0;
@@ -496,12 +504,12 @@
       background: transparent;
       width: 100%;
       min-width: 64px;
-      padding: 12px 0;
+      padding: 10px 0;
       margin: 0;
       text-align: right;
       font-family: inherit;
-      font-size: 16px;
-      line-height: 22px;
+      font-size: 14.5px;
+      line-height: 20px;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: var(--label-primary);
@@ -517,8 +525,8 @@
     }
 
     .row-unit {
-      font-size: 14px;
-      line-height: 20px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--label-secondary);
       white-space: nowrap;
       flex-shrink: 0;
@@ -533,15 +541,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px var(--card-pad) 10px;
+      padding: 12px var(--card-pad) 8px;
       cursor: pointer;
       outline: none;
       text-align: left;
     }
 
     .price-card-title {
-      font-size: 16px;
-      line-height: 22px;
+      font-size: 14.5px;
+      line-height: 20px;
       font-weight: 600;
       color: var(--label-primary);
     }
@@ -550,8 +558,8 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-size: 14px;
-      line-height: 20px;
+      font-size: 13px;
+      line-height: 18px;
       font-weight: 400;
       color: var(--label-secondary);
     }
@@ -564,8 +572,8 @@
     .price-summary-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      padding: 2px var(--card-pad) 15px;
+      gap: 8px;
+      padding: 2px var(--card-pad) 13px;
       cursor: pointer;
     }
 
@@ -578,15 +586,15 @@
     }
 
     .price-summary-label {
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 11px;
+      line-height: 15px;
       color: var(--label-secondary);
       margin-bottom: 3px;
     }
 
     .price-summary-val {
-      font-size: 15px;
-      line-height: 20px;
+      font-size: 14px;
+      line-height: 19px;
       font-weight: 600;
       color: var(--label-primary);
       white-space: nowrap;
@@ -600,10 +608,10 @@
 
     /* 底部原生灰字脚标 */
     .section-footer {
-      margin: 9px 0 0;
-      padding: 0 12px;
-      font-size: 13px;
-      line-height: 18px;
+      margin: 8px 0 0;
+      padding: 0 8px;
+      font-size: 12px;
+      line-height: 17px;
       color: var(--label-secondary);
       display: flex;
       align-items: flex-start;
@@ -616,7 +624,7 @@
       height: 6px;
       border-radius: 50%;
       background-color: var(--system-green);
-      margin-top: 6px;
+      margin-top: 5.5px;
       flex-shrink: 0;
     }
 
