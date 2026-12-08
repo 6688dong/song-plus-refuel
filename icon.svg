@@ -1,6 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="#F2F2F7"/>
-  <path d="M256 108C256 108 148 228 148 308C148 367.6 196.4 416 256 416C315.6 416 364 367.6 364 308C364 228 256 108 256 108Z" fill="#007AFF"/>
-  <path d="M214 314C214 338 232 358 256 362" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.85"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="26%" r="90%">
+      <stop offset="0%" stop-color="#28282D" />
+      <stop offset="60%" stop-color="#1A1A1E" />
+      <stop offset="100%" stop-color="#0F0F12" />
+    </radialGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2B2B30" />
+      <stop offset="100%" stop-color="#1E1E22" />
+    </linearGradient>
+    <linearGradient id="amberArc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF9F2E" />
+      <stop offset="55%" stop-color="#FFB84D" />
+      <stop offset="100%" stop-color="#FFD28A" />
+    </linearGradient>
+    <linearGradient id="amberBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF9F2E" />
+      <stop offset="100%" stop-color="#FFB84D" />
+    </linearGradient>
+    <radialGradient id="knobGrad" cx="35%" cy="30%" r="78%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="45%" stop-color="#D9D9DE" />
+      <stop offset="100%" stop-color="#8E8E93" />
+    </radialGradient>
+    <filter id="blur8" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" />
+    </filter>
+    <filter id="noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.03 0" />
+    </filter>
+  </defs>
+
+  <!-- 全铺满深炭黑微质感背景（无白边、无预切圆角，由系统桌面裁切） -->
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+  <rect width="512" height="512" filter="url(#noise)" />
+
+  <!-- 上模块：92% 弧形油表 -->
+  <g>
+    <rect x="48" y="46" width="416" height="224" rx="30" fill="#000000" opacity="0.45" filter="url(#blur8)" />
+    <rect x="48" y="40" width="416" height="224" rx="30" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+    <!-- 油表轨道（270°，缺口在右下 8%） -->
+    <path d="M 203.7 228.3 A 74 74 0 1 1 308.3 228.3" fill="none" stroke="#34343A" stroke-width="17" stroke-linecap="round" />
+    <!-- 92% 亮起：暖橙金渐变 -->
+    <path d="M 203.7 228.3 A 74 74 0 1 1 323.9 205.4" fill="none" stroke="url(#amberArc)" stroke-width="17" stroke-linecap="round" />
+    <!-- 弧线末端光点 -->
+    <circle cx="323.9" cy="205.4" r="15" fill="#FF9F2E" opacity="0.28" />
+    <circle cx="323.9" cy="205.4" r="9.5" fill="#FFD28A" stroke="#FF9F2E" stroke-width="1" />
+  </g>
+
+  <!-- 下模块：水平滑块（进度约 92%） -->
+  <g>
+    <rect x="48" y="298" width="416" height="180" rx="30" fill="#000000" opacity="0.45" filter="url(#blur8)" />
+    <rect x="48" y="292" width="416" height="180" rx="30" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+    <!-- 滑块轨道 -->
+    <rect x="92" y="373" width="328" height="18" rx="9" fill="#333338" />
+    <!-- 暖橙金进度 -->
+    <rect x="92" y="373" width="302" height="18" rx="9" fill="url(#amberBar)" />
+    <!-- 金属质感圆形旋钮 -->
+    <circle cx="394" cy="385" r="17" fill="#000000" opacity="0.35" />
+    <circle cx="394" cy="382" r="18" fill="url(#knobGrad)" stroke="rgba(0,0,0,0.30)" stroke-width="1" />
+    <circle cx="388" cy="375" r="4" fill="#FFFFFF" opacity="0.5" />
+  </g>
 </svg>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'song-plus-refuel-v2';
+const CACHE_NAME = 'song-plus-refuel-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
