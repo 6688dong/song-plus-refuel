@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="加油计算" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <title>宋 PLUS DM-i · 加油计算</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-canvas: #F2F2F7;
+      --bg-card: #FFFFFF;
+      --bg-row-active: #E5E5EA;
+      --bg-seg-track: rgba(118, 118, 128, 0.12);
+      --bg-seg-thumb: #FFFFFF;
+      --bg-bar-track: #E9E9EE;
+      --bg-bar-reserve: #DFDFE6;
+      --bg-bar-current: #AEAEB2;
+      --bar-notch: #FFFFFF;
+
+      --label-primary: #000000;
+      --label-secondary: rgba(60, 60, 67, 0.60);
+      --label-tertiary: rgba(60, 60, 67, 0.32);
+      --separator: rgba(60, 60, 67, 0.14);
+
+      --system-blue: #007AFF;
+      --system-green: #34C759;
+
+      --page-pad-x: 16px;
+      --card-radius: 18px;
+      --card-pad: 18px;
+    }
+
+    @media (min-width: 414px) {
+      :root {
+        --page-pad-x: 20px;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-canvas: #000000;
+        --bg-card: #1C1C1E;
+        --bg-row-active: #2C2C2E;
+        --bg-seg-track: rgba(118, 118, 128, 0.24);
+        --bg-seg-thumb: #3A3A3C;
+        --bg-bar-track: #2C2C2E;
+        --bg-bar-reserve: #38383A;
+        --bg-bar-current: #636366;
+        --bar-notch: #1C1C1E;
+
+        --label-primary: #FFFFFF;
+        --label-secondary: rgba(235, 235, 245, 0.60);
+        --label-tertiary: rgba(235, 235, 245, 0.32);
+        --separator: rgba(84, 84, 88, 0.55);
+
+        --system-blue: #0A84FF;
+        --system-green: #30D158;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--label-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100%;
+    }
+
+    body {
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      padding-right: calc(var(--page-pad-x) + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(var(--page-pad-x) + env(safe-area-inset-left, 0px));
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* 1. 顶部精简单行标题 */
+    .header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px 12px;
+    }
+
+    .header-model {
+      margin: 0;
+      font-size: 19px;
+      line-height: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--label-primary);
+    }
+
+    .header-tank {
+      font-size: 14px;
+      line-height: 19px;
+      font-weight: 400;
+      color: var(--label-secondary);
+      white-space: nowrap;
+    }
+
+    /* 实体分组卡片 */
+    .card {
+      background-color: var(--bg-card);
+      border-radius: var(--card-radius);
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    /* 2. 核心结果卡片 */
+    .hero-card {
+      padding: var(--card-pad);
+      margin-bottom: 14px;
+    }
+
+    .hero-caption {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--label-secondary);
+      margin: 0 0 6px;
+    }
+
+    .hero-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin: 0 0 16px;
+      color: var(--label-primary);
+    }
+
+    .hero-prefix,
+    .hero-unit {
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--label-primary);
+    }
+
+    .hero-number {
+      font-size: 42px;
+      line-height: 44px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--label-primary);
+    }
+
+    .hero-status-text {
+      font-size: 32px;
+      line-height: 44px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--label-primary);
+    }
+
+    /* 胶囊油表（92% 内嵌切口 + 8% 安全留白区） */
+    .tank-wrap {
+      margin-bottom: 16px;
+    }
+
+    .tank-track {
+      position: relative;
+      height: 12px;
+      width: 100%;
+      border-radius: 999px;
+      background-color: var(--bg-bar-track);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .tank-reserve {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 8%;
+      background-color: var(--bg-bar-reserve);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tank-current {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      background-color: var(--bg-bar-current);
+      flex-shrink: 0;
+    }
+
+    .tank-add {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      background-color: var(--system-blue);
+      flex-shrink: 0;
+    }
+
+    .tank-notch {
+      position: absolute;
+      left: 92%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: var(--bar-notch);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .tank-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 7px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--label-secondary);
+    }
+
+    /* 细分割线 */
+    .hairline {
+      position: relative;
+      height: 1px;
+      margin-bottom: 14px;
+    }
+
+    .hairline::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background-color: var(--separator);
+    }
+
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+      .hairline::after {
+        transform: scaleY(0.5);
+        transform-origin: top;
+      }
+    }
+
+    /* 底部三列对齐指标 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-col {
+      min-width: 0;
+    }
+
+    .metric-col:last-child {
+      text-align: right;
+    }
+
+    .metric-col:nth-child(2) {
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--label-secondary);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--label-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--label-secondary);
+      margin-top: 2px;
+      min-height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 3. 油量输入区 */
+    .section {
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 10px;
+      background-color: var(--bg-seg-track);
+      margin-bottom: 12px;
+    }
+
+    .segmented-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: 7px;
+      background-color: var(--bg-seg-thumb);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+      transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+      pointer-events: none;
+    }
+
+    .segmented[data-active="range"] .segmented-thumb {
+      transform: translateX(100%);
+    }
+
+    .segmented-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      height: 30px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--label-secondary);
+      cursor: pointer;
+      outline: none;
+      transition: color 0.2s ease;
+    }
+
+    .segmented-btn[aria-selected="true"] {
+      font-weight: 600;
+      color: var(--label-primary);
+    }
+
+    /* 滑块卡片 */
+    .slider-panel {
+      padding: 15px var(--card-pad) 16px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .slider-label {
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 500;
+      color: var(--label-primary);
+    }
+
+    .slider-value {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--label-primary);
+    }
+
+    .slider-box {
+      display: flex;
+      align-items: center;
+      height: 32px;
+    }
+
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--bg-bar-track);
+      outline: none;
+      margin: 0;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0.5px 1px rgba(0, 0, 0, 0.08);
+      border: 0.5px solid rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+    }
+
+    input[type="range"].ios-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0.5px 1px rgba(0, 0, 0, 0.08);
+      border: 0.5px solid rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+    }
+
+    /* 表单行 */
+    .form-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      padding: 0 var(--card-pad);
+      background-color: transparent;
+      transition: background-color 0.12s ease;
+      cursor: text;
+    }
+
+    .form-row:active,
+    .form-row:focus-within {
+      background-color: var(--bg-row-active);
+    }
+
+    .has-divider::after {
+      content: "";
+      position: absolute;
+      left: var(--card-pad);
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background-color: var(--separator);
+      pointer-events: none;
+    }
+
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+      .has-divider::after {
+        transform: scaleY(0.5);
+        transform-origin: bottom;
+      }
+    }
+
+    .row-label {
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--label-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .row-control {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-input {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      min-width: 64px;
+      padding: 12px 0;
+      margin: 0;
+      text-align: right;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--label-primary);
+      caret-color: var(--system-blue);
+      outline: none;
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+
+    .row-input::placeholder {
+      color: var(--label-tertiary);
+      font-weight: 400;
+    }
+
+    .row-unit {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--label-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 4. 油价与优惠卡片（明文三列预览 + 点击展开编辑） */
+    .price-card-header {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px var(--card-pad) 10px;
+      cursor: pointer;
+      outline: none;
+      text-align: left;
+    }
+
+    .price-card-title {
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--label-primary);
+    }
+
+    .price-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--label-secondary);
+    }
+
+    .price-card[data-expanded="true"] .price-action {
+      color: var(--system-blue);
+      font-weight: 500;
+    }
+
+    .price-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 2px var(--card-pad) 15px;
+      cursor: pointer;
+    }
+
+    .price-summary-col:nth-child(2) {
+      text-align: center;
+    }
+
+    .price-summary-col:last-child {
+      text-align: right;
+    }
+
+    .price-summary-label {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--label-secondary);
+      margin-bottom: 3px;
+    }
+
+    .price-summary-val {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--label-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .price-edit-body {
+      border-top: 0.5px solid var(--separator);
+    }
+
+    /* 底部原生灰字脚标 */
+    .section-footer {
+      margin: 9px 0 0;
+      padding: 0 12px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--label-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--system-green);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- 1. 顶部精简单行标题 -->
+    <header class="header">
+      <h1 class="header-model">宋 PLUS DM-i</h1>
+      <div class="header-tank">60L 油箱</div>
+    </header>
+
+    <!-- 2. 核心结果卡片 -->
+    <section class="card hero-card" aria-label="加油建议结果">
+      <div class="hero-caption">建议定额 · 防跳枪 92%</div>
+      <div class="hero-amount" id="heroAmount">
+        <span class="hero-prefix">加</span>
+        <span class="hero-number">110</span>
+        <span class="hero-unit">元</span>
+      </div>
+
+      <div class="tank-wrap">
+        <div class="tank-track" aria-hidden="true">
+          <div class="tank-reserve"></div>
+          <div class="tank-current" id="barCurrent" style="width: 65%"></div>
+          <div class="tank-add" id="barAdd" style="width: 27%"></div>
+          <div class="tank-notch" title="92% 防跳枪线"></div>
+        </div>
+        <div class="tank-meta">
+          <span id="tankFlow">65% → 90%</span>
+          <span>防跳枪 92%</span>
+        </div>
+      </div>
+
+      <div class="hairline" aria-hidden="true"></div>
+
+      <div class="metrics-grid">
+        <div class="metric-col">
+          <div class="metric-label">预计加油</div>
+          <div class="metric-value" id="metricLiters">14.9 升</div>
+          <div class="metric-sub" id="metricLitersSub">+25% 油箱</div>
+        </div>
+        <div class="metric-col">
+          <div class="metric-label">优惠实付</div>
+          <div class="metric-value" id="metricPay">106.72 元</div>
+          <div class="metric-sub" id="metricPaySub">省 3.28 元</div>
+        </div>
+        <div class="metric-col">
+          <div class="metric-label">理论上限</div>
+          <div class="metric-value" id="metricMax">155 元</div>
+          <div class="metric-sub" id="metricMaxSub">21.0 升</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 油量输入区 -->
+    <section class="section" aria-label="剩余油量输入">
+      <div class="segmented" id="modeControl" data-active="pct" role="tablist">
+        <div class="segmented-thumb" aria-hidden="true"></div>
+        <button type="button" class="segmented-btn" id="tabPct" role="tab" aria-selected="true" data-mode="pct">剩余百分比</button>
+        <button type="button" class="segmented-btn" id="tabRange" role="tab" aria-selected="false" data-mode="range">剩余燃油续航</button>
+      </div>
+
+      <div class="card">
+        <div class="slider-panel" id="panelPct">
+          <div class="slider-header">
+            <label class="slider-label" for="pctSlider">当前剩余油量</label>
+            <span class="slider-value" id="pctDisplay">65%</span>
+          </div>
+          <div class="slider-box">
+            <input
+              type="range"
+              id="pctSlider"
+              class="ios-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="65"
+              aria-label="当前剩余油量百分比"
+            />
+          </div>
+        </div>
+
+        <div id="panelRange" class="hidden">
+          <label class="form-row has-divider" for="remRangeInput">
+            <span class="row-label">表显燃油续航</span>
+            <span class="row-control">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="remRangeInput"
+                class="row-input"
+                value="715"
+                placeholder="0"
+                autocomplete="off"
+              />
+              <span class="row-unit">km</span>
+            </span>
+          </label>
+          <label class="form-row" for="fullRangeInput">
+            <span class="row-label">满油参考续航</span>
+            <span class="row-control">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="fullRangeInput"
+                class="row-input"
+                value="1100"
+                placeholder="1100"
+                autocomplete="off"
+              />
+              <span class="row-unit">km</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 油价与优惠卡片 -->
+    <section class="section" aria-label="油价与优惠设置">
+      <div class="card price-card" id="priceCard" data-expanded="false">
+        <button
+          type="button"
+          class="price-card-header"
+          id="priceToggle"
+          aria-expanded="false"
+          aria-controls="priceEditBody"
+        >
+          <span class="price-card-title">油价与优惠</span>
+          <span class="price-action" id="priceActionText">修改 ›</span>
+        </button>
+
+        <!-- 默认三列明文展示 -->
+        <div class="price-summary-grid" id="priceSummaryGrid">
+          <div class="price-summary-col">
+            <div class="price-summary-label">挂牌价</div>
+            <div class="price-summary-val" id="sumListPrice">¥7.38/L</div>
+          </div>
+          <div class="price-summary-col">
+            <div class="price-summary-label">优惠价</div>
+            <div class="price-summary-val" id="sumDiscPrice">¥7.16/L</div>
+          </div>
+          <div class="price-summary-col">
+            <div class="price-summary-label">满减门槛</div>
+            <div class="price-summary-val" id="sumThreshold">满 ¥200</div>
+          </div>
+        </div>
+
+        <!-- 点击展开编辑表单 -->
+        <div class="price-edit-body hidden" id="priceEditBody">
+          <label class="form-row has-divider" for="listPriceInput">
+            <span class="row-label">挂牌油价</span>
+            <span class="row-control">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="listPriceInput"
+                class="row-input"
+                value="7.38"
+                placeholder="必填"
+                autocomplete="off"
+              />
+              <span class="row-unit">元/升</span>
+            </span>
+          </label>
+
+          <label class="form-row has-divider" for="discPriceInput">
+            <span class="row-label">优惠单价</span>
+            <span class="row-control">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="discPriceInput"
+                class="row-input"
+                value="7.16"
+                placeholder="可留空"
+                autocomplete="off"
+              />
+              <span class="row-unit">元/升</span>
+            </span>
+          </label>
+
+          <label class="form-row" for="thresholdInput">
+            <span class="row-label">满减门槛</span>
+            <span class="row-control">
+              <input
+                type="text"
+                inputmode="decimal"
+                id="thresholdInput"
+                class="row-input"
+                value="200"
+                placeholder="可留空"
+                autocomplete="off"
+              />
+              <span class="row-unit">元</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <p class="section-footer" id="footerNote">
+        <span id="footerDot" class="status-dot hidden" aria-hidden="true"></span>
+        <span id="footerText">当前油量难以凑满 200 元，建议油量降至 46% 以下再加。</span>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const TANK_CAPACITY = 60;
+      const SAFE_TARGET_PCT = 0.92;
+      const STORAGE_KEY = 'song_plus_dmi_refuel_v2';
+
+      const DEFAULTS = {
+        mode: 'pct',
+        pct: 65,
+        remRange: '715',
+        fullRange: '1100',
+        listPrice: '7.38',
+        discPrice: '7.16',
+        threshold: '200'
+      };
+
+      const el = {
+        heroAmount: document.getElementById('heroAmount'),
+        barCurrent: document.getElementById('barCurrent'),
+        barAdd: document.getElementById('barAdd'),
+        tankFlow: document.getElementById('tankFlow'),
+        metricLiters: document.getElementById('metricLiters'),
+        metricLitersSub: document.getElementById('metricLitersSub'),
+        metricPay: document.getElementById('metricPay'),
+        metricPaySub: document.getElementById('metricPaySub'),
+        metricMax: document.getElementById('metricMax'),
+        metricMaxSub: document.getElementById('metricMaxSub'),
+
+        modeControl: document.getElementById('modeControl'),
+        tabPct: document.getElementById('tabPct'),
+        tabRange: document.getElementById('tabRange'),
+        panelPct: document.getElementById('panelPct'),
+        panelRange: document.getElementById('panelRange'),
+
+        pctSlider: document.getElementById('pctSlider'),
+        pctDisplay: document.getElementById('pctDisplay'),
+        remRangeInput: document.getElementById('remRangeInput'),
+        fullRangeInput: document.getElementById('fullRangeInput'),
+
+        priceCard: document.getElementById('priceCard'),
+        priceToggle: document.getElementById('priceToggle'),
+        priceActionText: document.getElementById('priceActionText'),
+        priceSummaryGrid: document.getElementById('priceSummaryGrid'),
+        priceEditBody: document.getElementById('priceEditBody'),
+        sumListPrice: document.getElementById('sumListPrice'),
+        sumDiscPrice: document.getElementById('sumDiscPrice'),
+        sumThreshold: document.getElementById('sumThreshold'),
+
+        listPriceInput: document.getElementById('listPriceInput'),
+        discPriceInput: document.getElementById('discPriceInput'),
+        thresholdInput: document.getElementById('thresholdInput'),
+
+        footerDot: document.getElementById('footerDot'),
+        footerText: document.getElementById('footerText')
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULTS };
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULTS, ...parsed };
+        } catch {
+          return { ...DEFAULTS };
+        }
+      }
+
+      const state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          /* ignore storage quota or restricted context errors */
+        }
+      }
+
+      function sanitizeDecimal(value) {
+        const cleaned = String(value).replace(/[^\d.]/g, '');
+        const parts = cleaned.split('.');
+        if (parts.length <= 1) return cleaned;
+        return parts[0] + '.' + parts.slice(1).join('');
+      }
+
+      function parsePosNum(val) {
+        if (val === '' || val === null || val === undefined) return NaN;
+        const n = Number(val);
+        return Number.isFinite(n) && n > 0 ? n : NaN;
+      }
+
+      function parseNonNegNum(val) {
+        if (val === '' || val === null || val === undefined) return NaN;
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 ? n : NaN;
+      }
+
+      function clamp(n, min, max) {
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function fixFloat(n) {
+        return Math.round(n * 1e6) / 1e6;
+      }
+
+      function updateSliderTrack(pct) {
+        const clamped = clamp(pct, 0, 100);
+        el.pctSlider.style.background =
+          `linear-gradient(to right, var(--system-blue) 0%, var(--system-blue) ${clamped}%, var(--bg-bar-track) ${clamped}%, var(--bg-bar-track) 100%)`;
+      }
+
+      function setMode(mode) {
+        state.mode = mode === 'range' ? 'range' : 'pct';
+        el.modeControl.dataset.active = state.mode;
+        el.tabPct.setAttribute('aria-selected', String(state.mode === 'pct'));
+        el.tabRange.setAttribute('aria-selected', String(state.mode === 'range'));
+        el.panelPct.classList.toggle('hidden', state.mode !== 'pct');
+        el.panelRange.classList.toggle('hidden', state.mode !== 'range');
+        saveState();
+        render();
+      }
+
+      function setPriceExpanded(expanded) {
+        el.priceCard.dataset.expanded = String(expanded);
+        el.priceToggle.setAttribute('aria-expanded', String(expanded));
+        el.priceActionText.textContent = expanded ? '完成' : '修改 ›';
+        el.priceSummaryGrid.classList.toggle('hidden', expanded);
+        el.priceEditBody.classList.toggle('hidden', !expanded);
+      }
+
+      function getCurrentRatio() {
+        if (state.mode === 'pct') {
+          return clamp(Number(state.pct) || 0, 0, 100) / 100;
+        }
+        const full = parsePosNum(state.fullRange);
+        const rem = parseNonNegNum(state.remRange);
+        if (!Number.isFinite(full) || !Number.isFinite(rem)) {
+          return clamp(Number(state.pct) || 0, 0, 100) / 100;
+        }
+        return clamp(rem / full, 0, 1);
+      }
+
+      function renderPriceSummary(listPrice, discPrice, threshold) {
+        el.sumListPrice.textContent = Number.isFinite(listPrice) ? `¥${state.listPrice}/L` : '未设置';
+        el.sumDiscPrice.textContent = Number.isFinite(discPrice) ? `¥${state.discPrice}/L` : '无优惠';
+        el.sumThreshold.textContent = Number.isFinite(threshold) ? `满 ¥${state.threshold}` : '未设置';
+      }
+
+      function render() {
+        const p = getCurrentRatio();
+        const currentPctInt = Math.round(p * 100);
+        const listPrice = parsePosNum(state.listPrice);
+        const discPrice = parsePosNum(state.discPrice);
+        const threshold = parsePosNum(state.threshold);
+
+        el.pctDisplay.textContent = `${state.pct}%`;
+        updateSliderTrack(state.pct);
+        renderPriceSummary(listPrice, discPrice, threshold);
+
+        const maxAddLiters = fixFloat(TANK_CAPACITY * (1 - p));
+        const safeAddLiters = Math.max(0, fixFloat(TANK_CAPACITY * (SAFE_TARGET_PCT - p)));
+        const currentWidth = clamp(p * 100, 0, 100);
+
+        if (!Number.isFinite(listPrice)) {
+          el.heroAmount.innerHTML = '<span class="hero-status-text">请填写油价</span>';
+          el.barCurrent.style.width = `${currentWidth.toFixed(2)}%`;
+          el.barAdd.style.width = '0%';
+          el.tankFlow.textContent = `${currentPctInt}% → ${currentPctInt}%`;
+          el.metricLiters.textContent = '—';
+          el.metricLitersSub.textContent = '';
+          el.metricPay.textContent = '—';
+          el.metricPaySub.textContent = '';
+          el.metricMax.textContent = '—';
+          el.metricMaxSub.textContent = `${maxAddLiters.toFixed(1)} 升`;
+          el.footerDot.classList.add('hidden');
+          el.footerText.textContent = '点击上方「油价与优惠」填入挂牌油价即可计算。';
+          return;
+        }
+
+        const safeRawMoney = fixFloat(safeAddLiters * listPrice);
+        const suggestMoney = Math.floor(fixFloat(safeRawMoney / 10)) * 10;
+        const actualAddLiters = suggestMoney > 0 ? suggestMoney / listPrice : 0;
+        const afterRatio = clamp((TANK_CAPACITY * p + actualAddLiters) / TANK_CAPACITY, 0, 1);
+        const afterPctInt = Math.round(afterRatio * 100);
+        const addedPctInt = Math.round((actualAddLiters / TANK_CAPACITY) * 100);
+        const maxMoney = Math.round(maxAddLiters * listPrice);
+
+        if (suggestMoney >= 10) {
+          el.heroAmount.innerHTML =
+            `<span class="hero-prefix">加</span><span class="hero-number">${suggestMoney}</span><span class="hero-unit">元</span>`;
+          /* 锁定蓝色右端贴齐 92% 防跳枪切口，拖动时不晃动 */
+          el.barCurrent.style.width = `${currentWidth.toFixed(2)}%`;
+          el.barAdd.style.width = `${Math.max(0, 92 - currentWidth).toFixed(2)}%`;
+        } else {
+          el.heroAmount.innerHTML = '<span class="hero-status-text">无需加油</span>';
+          el.barCurrent.style.width = `${currentWidth.toFixed(2)}%`;
+          el.barAdd.style.width = '0%';
+        }
+
+        el.tankFlow.textContent = `${currentPctInt}% → ${afterPctInt}%`;
+
+        /* 3列指标 */
+        el.metricLiters.textContent = `${actualAddLiters.toFixed(1)} 升`;
+        el.metricLitersSub.textContent = suggestMoney >= 10 ? `+${addedPctInt}% 油箱` : '油量充足';
+
+        if (suggestMoney < 10) {
+          el.metricPay.textContent = '0.00 元';
+          el.metricPaySub.textContent = '无需加油';
+        } else if (Number.isFinite(discPrice)) {
+          const payRounded = Math.round(actualAddLiters * discPrice * 100) / 100;
+          const saveRounded = Math.round((suggestMoney - payRounded) * 100) / 100;
+          el.metricPay.textContent = `${payRounded.toFixed(2)} 元`;
+          if (saveRounded > 0) {
+            el.metricPaySub.textContent = `省 ${saveRounded.toFixed(2)} 元`;
+          } else if (saveRounded < 0) {
+            el.metricPaySub.textContent = `高 ${Math.abs(saveRounded).toFixed(2)} 元`;
+          } else {
+            el.metricPaySub.textContent = '同挂牌价';
+          }
+        } else {
+          el.metricPay.textContent = `${suggestMoney.toFixed(2)} 元`;
+          el.metricPaySub.textContent = '按挂牌价';
+        }
+
+        el.metricMax.textContent = `${maxMoney} 元`;
+        el.metricMaxSub.textContent = `${maxAddLiters.toFixed(1)} 升`;
+
+        /* 满减判断与反推提示 */
+        if (Number.isFinite(threshold)) {
+          const maxSafeMoneyFullEmpty = fixFloat(TANK_CAPACITY * SAFE_TARGET_PCT * listPrice);
+          if (threshold > maxSafeMoneyFullEmpty) {
+            el.footerDot.classList.add('hidden');
+            el.footerText.textContent =
+              `满减门槛 ${state.threshold} 元已超出本车 92% 安全容量（约 ${Math.floor(maxSafeMoneyFullEmpty)} 元）。`;
+          } else if (safeRawMoney >= threshold) {
+            el.footerDot.classList.remove('hidden');
+            el.footerText.textContent =
+              `当前油量可稳妥凑满 ${state.threshold} 元，不会提前跳枪。`;
+          } else {
+            const safeThresholdPct = Math.floor(
+              fixFloat((SAFE_TARGET_PCT - (threshold / listPrice) / TANK_CAPACITY) * 100)
+            );
+            const targetPctClamped = clamp(safeThresholdPct, 0, 92);
+            el.footerDot.classList.add('hidden');
+            el.footerText.textContent =
+              `当前油量难以凑满 ${state.threshold} 元，建议油量降至 ${targetPctClamped}% 以下再加。`;
+          }
+        } else {
+          el.footerDot.classList.add('hidden');
+          el.footerText.textContent =
+            '按 60L 油箱 92% 安全容积向下取整至 10 元，留足余量防跳枪凑整。';
+        }
+      }
+
+      /* 初始化表单值 */
+      el.pctSlider.value = String(state.pct);
+      el.remRangeInput.value = String(state.remRange);
+      el.fullRangeInput.value = String(state.fullRange);
+      el.listPriceInput.value = String(state.listPrice);
+      el.discPriceInput.value = String(state.discPrice);
+      el.thresholdInput.value = String(state.threshold);
+
+      /* 模式切换 */
+      [el.tabPct, el.tabRange].forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.mode;
+          if (nextMode === state.mode) return;
+          if (nextMode === 'range') {
+            const full = parsePosNum(state.fullRange) || 1100;
+            state.remRange = String(Math.round((state.pct / 100) * full));
+            el.remRangeInput.value = state.remRange;
+          } else {
+            const ratio = getCurrentRatio();
+            state.pct = Math.round(ratio * 100);
+            el.pctSlider.value = String(state.pct);
+          }
+          setMode(nextMode);
+        });
+      });
+
+      /* 滑块事件 */
+      el.pctSlider.addEventListener('input', (e) => {
+        state.pct = Number(e.target.value);
+        const full = parsePosNum(state.fullRange) || 1100;
+        state.remRange = String(Math.round((state.pct / 100) * full));
+        el.remRangeInput.value = state.remRange;
+        saveState();
+        render();
+      });
+
+      /* 小数输入绑定 */
+      function bindDecimalInput(inputEl, key, syncPctFromRange = false) {
+        inputEl.addEventListener('input', (e) => {
+          const clean = sanitizeDecimal(e.target.value);
+          if (clean !== e.target.value) {
+            e.target.value = clean;
+          }
+          state[key] = clean;
+          if (syncPctFromRange) {
+            const full = parsePosNum(state.fullRange);
+            const rem = parseNonNegNum(state.remRange);
+            if (Number.isFinite(full) && Number.isFinite(rem)) {
+              state.pct = Math.round(clamp(rem / full, 0, 1) * 100);
+              el.pctSlider.value = String(state.pct);
+            }
+          }
+          saveState();
+          render();
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') inputEl.blur();
+        });
+      }
+
+      bindDecimalInput(el.remRangeInput, 'remRange', true);
+      bindDecimalInput(el.fullRangeInput, 'fullRange', true);
+      bindDecimalInput(el.listPriceInput, 'listPrice');
+      bindDecimalInput(el.discPriceInput, 'discPrice');
+      bindDecimalInput(el.thresholdInput, 'threshold');
+
+      /* 油价卡片展开/收起 */
+      el.priceToggle.addEventListener('click', () => {
+        const expanded = el.priceCard.dataset.expanded === 'true';
+        setPriceExpanded(!expanded);
+      });
+
+      el.priceSummaryGrid.addEventListener('click', () => {
+        setPriceExpanded(true);
+      });
+
+      setMode(state.mode);
+
+      /* 注册 Service Worker 实现断网离线秒开 */
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
